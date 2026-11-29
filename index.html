@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EXIF Editor Online: View, Edit and Remove JPEG Metadata</title>
+<meta name="description" content="Free online EXIF editor. View, edit and remove EXIF metadata, GPS location, date and camera details from JPEG photos in your browser. No upload, no signup.">
+<meta name="keywords" content="exif editor, exif viewer, edit exif data, remove exif data, exif remover, photo metadata editor, jpeg metadata, remove gps from photo, exif data online">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#1f8f96">
+<link rel="canonical" href="https://USERNAME.github.io/exif-editor/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="EXIF Editor">
+<meta property="og:title" content="EXIF Editor Online: View, Edit and Remove JPEG Metadata">
+<meta property="og:description" content="View, edit and remove EXIF metadata from JPEG photos right in your browser. Your files never leave your device.">
+<meta property="og:url" content="https://USERNAME.github.io/exif-editor/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="EXIF Editor Online: View, Edit and Remove JPEG Metadata">
+<meta name="twitter:description" content="Free browser-based EXIF editor. No upload, no signup.">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"EXIF Editor","url":"https://USERNAME.github.io/exif-editor/","description":"Free online tool to view, edit and remove EXIF metadata from JPEG photos in your browser.","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is EXIF data?","acceptedAnswer":{"@type":"Answer","text":"EXIF is metadata stored inside a photo. It can include the camera make and model, the date and time, exposure settings and GPS location."}},{"@type":"Question","name":"Are my photos uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Everything runs in your browser, so your photos stay on your device."}},{"@type":"Question","name":"Which file types are supported?","acceptedAnswer":{"@type":"Answer","text":"JPEG files (.jpg and .jpeg)."}},{"@type":"Question","name":"How do I remove GPS location from a photo?","acceptedAnswer":{"@type":"Answer","text":"Add the photo, open the Remove metadata tab, click Remove metadata, then save the clean copy. You can also uncheck the GPS option in the Edit tab."}}]}]}</script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f8fa;--card:#fff;--sunk:#f0f3f6;--ink:#1c2733;--muted:#657585;--line:#dbe2e8;--accent:#1f8f96;--accent2:#e2553b;--on:#fff;--ok:#1b7a43;--err:#b3261e;--sans:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f161d;--card:#17212b;--sunk:#111b23;--ink:#e6edf3;--muted:#92a3b3;--line:#2a3948;--accent:#3cc4cb;--accent2:#ff8a73;--on:#06282b;--ok:#6fd49a;--err:#ff8f86}}
+:root[data-theme="dark"]{--bg:#0f161d;--card:#17212b;--sunk:#111b23;--ink:#e6edf3;--muted:#92a3b3;--line:#2a3948;--accent:#3cc4cb;--accent2:#ff8a73;--on:#06282b;--ok:#6fd49a;--err:#ff8f86}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--sans);padding:clamp(16px,4vw,44px) clamp(14px,4vw,24px)}
+.wrap{max-width:880px;margin:0 auto}
+h1{font-size:clamp(26px,5vw,38px);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:0 0 8px}
+.lead{color:var(--muted);margin:0 0 26px;max-width:62ch}
+.tabs{display:flex;gap:4px;padding-left:4px}
+.tab{border:1px solid var(--line);border-bottom:0;background:var(--sunk);color:var(--muted);font:600 13.5px var(--sans);padding:9px 20px;border-radius:10px 10px 0 0;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--card);color:var(--accent2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 24px #0f1f2d12;padding:22px}
+.tabs+.card{border-top-left-radius:0}
+.bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:8px;padding:10px 20px;font:700 13.5px var(--sans);cursor:pointer;background:var(--accent);color:var(--on)}
+.btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
+.btn.ghost{background:var(--sunk);color:var(--ink);border:1px solid var(--line)}
+.btn.go{background:var(--accent2);color:#fff}
+.drop{margin:18px 0;border:2px dashed var(--line);border-radius:10px;background:var(--sunk);min-height:150px;padding:14px;transition:border-color .15s}
+.drop.over{border-color:var(--accent)}
+.hint{display:grid;place-items:center;min-height:120px;color:var(--muted);font-weight:600;cursor:pointer;text-align:center}
+.hint small{display:block;font-weight:400}
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.file{position:relative;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;text-align:left}
+.file[aria-current="true"]{border-color:var(--accent)}
+.file img{width:100%;height:96px;object-fit:cover;border-radius:6px;display:block;background:var(--sunk)}
+.file b{display:block;font-size:12.5px;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file span{font-size:12px;color:var(--muted)}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--sunk);color:var(--muted);margin-top:4px}
+.tag.on{background:var(--accent);color:var(--on)}
+.x{position:absolute;top:12px;right:12px;width:24px;height:24px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:15px;line-height:1;cursor:pointer}
+.pane{display:none}.pane.on{display:block}
+h2{font-size:16px;font-weight:800;margin:0 0 4px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{border:1px solid var(--line);background:var(--sunk);color:var(--ink);border-radius:99px;padding:6px 14px;font:600 13px var(--sans);cursor:pointer}
+.chip:hover{border-color:var(--accent)}.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+details{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:var(--sunk)}
+summary{cursor:pointer;font-weight:700;font-size:14px;padding:11px 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;align-items:start;padding:0 14px 14px}
+.grid>div{min-width:0}
+.full{grid-column:1/-1}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:4px}
+input[type=text],input[type=number],input[type=search]{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;margin:0;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:500 14px var(--sans)}
+input:focus-visible,button:focus-visible,summary:focus-visible,.file:focus-visible,.hint:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.check{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink);font-weight:500;margin:0}.check input{width:auto}
+.link{background:none;border:0;color:var(--accent);font:600 12.5px var(--sans);cursor:pointer;padding:0;margin-top:4px}
+.bottom{margin-top:18px}
+.msg{text-align:center;font-size:13.5px;color:var(--muted);margin:14px 0 0;min-height:1.5em}.msg.error{color:var(--err)}.msg.success{color:var(--ok)}
+.tools{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.tools input{max-width:260px}
+.tablewrap{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-word}
+tr:last-child td{border-bottom:0}td:first-child{font-weight:600;width:40%}td:last-child{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.empty{color:var(--muted);font-size:13.5px;margin:0}
+.note{font-size:12.5px;color:var(--muted);margin:18px 0 0;text-align:center}
+.seo{margin-top:44px;color:var(--muted)}.seo h2{color:var(--ink);font-size:20px;margin:30px 0 8px}.seo p,.seo li{max-width:70ch}.seo li{margin-bottom:4px}.seo details{padding:12px 14px}.seo summary{padding:0;color:var(--ink)}.seo details p{margin:8px 0 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/piexifjs@1.0.6/piexif.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+<h1>Free Online EXIF Editor</h1>
+<p class="lead">View, edit and remove the EXIF metadata of JPEG photos, such as GPS location, date and camera details. Everything runs in your browser, so your files never leave your device.</p>
+
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" id="tabEdit" aria-selected="true" data-mode="edit">Edit metadata</button>
+  <button class="tab" role="tab" id="tabStrip" aria-selected="false" data-mode="strip">Remove metadata</button>
+</div>
+
+<div class="card">
+  <div class="bar">
+    <button class="btn" id="btnSelect" type="button">Select files</button>
+    <button class="btn ghost" id="btnClear" type="button" disabled>Clear</button>
+    <input type="file" id="fileInput" accept="image/jpeg,.jpg,.jpeg" multiple hidden>
+  </div>
+
+  <div class="drop" id="drop">
+    <div class="hint" id="hint" tabindex="0" role="button">Drop your JPEG files here<small>or use Select files</small></div>
+    <div class="files" id="files"></div>
+  </div>
+
+  <div id="insp" style="display:none;margin-bottom:22px">
+    <div class="tools"><div><h2 id="inspTitle">Photo metadata</h2><p class="sub" style="margin:0" id="inspSub">Select a photo to see its tags.</p></div>
+    <input type="search" id="search" placeholder="Search tags…" aria-label="Search tags"></div>
+    <div id="exifTable"><p class="empty">No photo selected.</p></div>
+  </div>
+
+  <div class="pane on" id="paneEdit">
+    <h2>Metadata to write</h2><p class="sub">These values replace the old EXIF of every photo in the list. Only the photo’s rotation is kept.</p>
+    <div class="chips" id="presetChips" role="group" aria-label="Presets">
+      <button class="chip" type="button" data-p="samsung" aria-pressed="false">Samsung SM-N981B</button>
+      <button class="chip" type="button" data-p="google" aria-pressed="false">Google Pixel 6</button>
+      <button class="chip" type="button" data-p="xiaomi" aria-pressed="false">Xiaomi 2201122G</button>
+      <button class="chip" type="button" data-p="apple" aria-pressed="false">Apple iPhone 15</button>
+    </div>
+    <details open><summary>Device</summary><div class="grid">
+      <div><label for="metaMake">Make</label><input id="metaMake" type="text" value="Samsung"></div>
+      <div><label for="metaModel">Model</label><input id="metaModel" type="text" value="SM-N981B"></div>
+      <div><label for="metaSoftware">Software</label><input id="metaSoftware" type="text" value="SM-N981B XXU5BXL"></div>
+    </div></details>
+    <details><summary>Capture settings</summary><div class="grid">
+      <div><label for="metaDateTime">Date and time (YYYY:MM:DD HH:MM:SS)</label><input id="metaDateTime" type="text" value="2025:09:01 05:08:46"><button class="link" id="nowBtn" type="button">Use current time</button></div>
+      <div><label for="metaFocal">Focal length (mm)</label><input id="metaFocal" type="number" value="5.4" step="0.01"></div>
+      <div><label for="metaFNumber">Aperture (f-number)</label><input id="metaFNumber" type="number" value="1.8" step="0.1"></div>
+      <div><label for="metaExposure">Exposure time (seconds)</label><input id="metaExposure" type="text" value="1/60" placeholder="1/60 or 0.0167"></div>
+      <div><label for="metaISO">ISO</label><input id="metaISO" type="number" value="100"></div>
+    </div></details>
+    <details><summary>Location</summary><div class="grid">
+      <div><label for="metaLat">GPS latitude (decimal)</label><input id="metaLat" type="number" value="37.5665" step="0.0001"></div>
+      <div><label for="metaLng">GPS longitude (decimal)</label><input id="metaLng" type="number" value="126.9780" step="0.0001"></div>
+      <div><label for="metaAlt">Altitude (meters, optional)</label><input id="metaAlt" type="number" step="0.1" placeholder="e.g. 38"></div>
+      <div class="full"><label class="check"><input type="checkbox" id="useGps" checked> Write GPS location (uncheck to remove GPS from the photos)</label></div>
+    </div></details>
+    <details><summary>About the photo (optional)</summary><div class="grid">
+      <div><label for="metaArtist">Artist</label><input id="metaArtist" type="text" placeholder="Your name"></div>
+      <div><label for="metaCopyright">Copyright</label><input id="metaCopyright" type="text" placeholder="(c) 2026 Your name"></div>
+      <div class="full"><label for="metaDesc">Description</label><input id="metaDesc" type="text" placeholder="What the photo shows"></div>
+    </div></details>
+    <button class="link" id="btnFill" type="button">Fill the form from the selected photo</button>
+  </div>
+
+  <div class="pane" id="paneStrip">
+    <h2>Remove EXIF metadata</h2>
+    <p class="sub">The EXIF block (camera details, timestamps, GPS location) is deleted from every photo in the list. Other embedded data, such as XMP or content credentials, may remain. The image is not recompressed.</p>
+  </div>
+
+  <div class="bar bottom">
+    <button class="btn go" id="btnRun" type="button" disabled>Apply metadata</button>
+    <button class="btn ghost" id="btnSave" type="button" disabled>Save all</button>
+  </div>
+  <p class="msg" id="msg" role="status" aria-live="polite">Add one or more JPEG photos to begin.</p>
+  <p class="note">Values entered here are not verified. They may not match the camera or place that actually produced the image.</p>
+</div>
+
+
+</div>
+
+<div class="wrap seo">
+<h2>What you can do with this EXIF editor</h2>
+<ul>
+<li><b>View EXIF data:</b> see the camera, date, exposure, GPS, JFIF and XMP tags stored in a photo, and search through them.</li>
+<li><b>Edit EXIF data:</b> change the date, camera details, location, artist, copyright and description.</li>
+<li><b>Remove EXIF data:</b> delete the EXIF block, including GPS location, before you share a photo online.</li>
+<li><b>Work in bulk:</b> add many JPEG files at once and save them together as a zip.</li>
+</ul>
+<h2>How to edit or remove EXIF data online</h2>
+<ol>
+<li>Select JPEG photos or drop them into the box.</li>
+<li>Check the metadata shown for each photo.</li>
+<li>Choose Edit metadata or Remove metadata, then click the button.</li>
+<li>Click Save all to download your files.</li>
+</ol>
+<h2>Frequently asked questions</h2>
+<details><summary>What is EXIF data?</summary><p>EXIF is metadata stored inside a photo. It can include the camera make and model, the date and time, exposure settings and GPS location.</p></details>
+<details><summary>Are my photos uploaded to a server?</summary><p>No. Everything runs in your browser, so your photos stay on your device.</p></details>
+<details><summary>Which file types are supported?</summary><p>JPEG files (.jpg and .jpeg).</p></details>
+<details><summary>How do I remove GPS location from a photo?</summary><p>Add the photo, open the Remove metadata tab, click Remove metadata, then save the clean copy. You can also uncheck the GPS option in the Edit tab. Other embedded data, such as XMP, may remain.</p></details>
+</div>
+
+<script>
+const PRESETS={
+ samsung:{make:"Samsung",model:"SM-N981B",software:"SM-N981B XXU5BXL",dateTime:"2025:09:01 05:08:46",focal:5.4,fNumber:1.8,exposure:1/60,iso:100,lat:37.5665,lng:126.9780},
+ google:{make:"Google",model:"Pixel 6",software:"Google Pixel 6",dateTime:"2025:08:22 12:06:40",focal:6.9,fNumber:1.8,exposure:1/76,iso:50,lat:37.7749,lng:-122.4194},
+ xiaomi:{make:"Xiaomi",model:"2201122G",software:"MIUI V130.0.1.0",dateTime:"2025:09:01 05:07:53",focal:6.81,fNumber:1.8,exposure:1/125,iso:100,lat:31.2304,lng:121.4737},
+ apple:{make:"Apple",model:"iPhone 15",software:"17.4",dateTime:"2025:09:01 05:09:12",focal:6.86,fNumber:1.6,exposure:1/120,iso:64,lat:37.3349,lng:-122.0090}
+};
+const FIELDS={make:"metaMake",model:"metaModel",software:"metaSoftware",dateTime:"metaDateTime",focal:"metaFocal",fNumber:"metaFNumber",exposure:"metaExposure",iso:"metaISO",lat:"metaLat",lng:"metaLng"};
+const $=id=>document.getElementById(id);
+let items=[],sel=null,uid=0,mode="edit";
+const say=(t,type="")=>{$("msg").textContent=t;$("msg").className="msg "+type};
+const rational=n=>[Math.round(n*10000),10000];
+const toDMS=v=>{const a=Math.abs(v),d=Math.floor(a),mf=(a-d)*60,m=Math.floor(mf);return [[d,1],[m,1],rational((mf-m)*60)]};
+function parseExposure(s){s=String(s).trim();const m=s.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);if(m)return Number(m[2])?Number(m[1])/Number(m[2]):NaN;return s===""?NaN:Number(s)}
+const fmtExp=v=>v>0&&v<1?"1/"+Math.round(1/v):String(v);
+const expRational=v=>v<1?[1,Math.max(1,Math.round(1/v))]:rational(v);
+const fromR=r=>Array.isArray(r)&&r[1]?r[0]/r[1]:NaN;
+function fromDMS(d,ref){if(!Array.isArray(d)||d.length<3)return NaN;const v=fromR(d[0])+fromR(d[1])/60+fromR(d[2])/3600;return ref==="S"||ref==="W"?-v:v}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function flatten(exif){const f={};for(const g of ["0th","Exif","GPS","1st"])for(const [t,v] of Object.entries(exif[g]||{})){const n=piexif.TAGS[g][t]?.name||`${g}:${t}`;if(n==="thumbnail")continue;f[n]=Array.isArray(v)?JSON.stringify(v):v}return f}
+const readFile=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(Error("Could not read the file."));r.readAsDataURL(f)});
+const dims=u=>new Promise(res=>{const i=new Image();i.onload=()=>res({w:i.naturalWidth,h:i.naturalHeight});i.onerror=()=>res({w:0,h:0});i.src=u});
+const hasExif=f=>Object.keys(f||{}).length>0;
+
+const lat=a=>{let r="";for(let i=0;i<a.length;i++)r+=String.fromCharCode(a[i]);return r};
+const uniq=a=>[...new Set(a)];
+function dataToBlob(u){const s=atob(u.split(",")[1]),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return new Blob([b],{type:"image/jpeg"})}
+function segTags(u){
+ const s=atob(u.split(",")[1]),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);
+ const t={},XP="http://ns.adobe.com/xap/1.0/\0",jb=[];let i=2;
+ while(i+4<=b.length&&b[i]===255){
+  const m=b[i+1];
+  if(m===218||m===217)break;
+  if(m===1||(m>=208&&m<=216)){i+=2;continue}
+  if(m===255){i++;continue}
+  const L=(b[i+2]<<8)|b[i+3],a=i+4,e=i+2+L,seg=b.subarray(a,e);
+  if(m===224&&lat(seg.subarray(0,5))==="JFIF\0"){
+   t["JFIF Version"]=seg[5]+"."+String(seg[6]).padStart(2,"0");t["Resolution Unit"]=["None","inches","centimeters"][seg[7]]??seg[7];
+   t["X Resolution"]=(seg[8]<<8)|seg[9];t["Y Resolution"]=(seg[10]<<8)|seg[11]}
+  else if(m===225&&lat(seg.subarray(0,XP.length))===XP){
+   const x=new TextDecoder().decode(seg.subarray(XP.length));let n=0;
+   for(const r of x.matchAll(/\s([A-Za-z0-9]+:[A-Za-z0-9]+)="([^"]*)"/g))if(!/^(xmlns|rdf|x):/.test(r[1])&&n++<60)t["XMP "+r[1]]=r[2];
+   for(const r of x.matchAll(/<([A-Za-z0-9]+:[A-Za-z0-9]+)>([^<]{1,200})<\//g))if(!/^(rdf|x):/.test(r[1])&&r[2].trim()&&n++<60)t["XMP "+r[1]]=r[2].trim()}
+  else if(m===226&&lat(seg.subarray(0,11))==="ICC_PROFILE")t["ICC Profile"]="Present ("+(L-2)+" bytes)";
+  else if(m===235)jb.push(seg);
+  else if(m===237)t["Photoshop / IPTC"]="Present ("+(L-2)+" bytes)";
+  else if(m===254)t["Comment"]=lat(seg);
+  else if(m>=192&&m<=207&&![196,200,204].includes(m)){
+   t["Encoding Process"]=m===192?"Baseline DCT":m===194?"Progressive DCT":"SOF"+(m-192);t["Bits Per Sample"]=seg[0];t["Image Height"]=(seg[1]<<8)|seg[2];t["Image Width"]=(seg[3]<<8)|seg[4];t["Color Components"]=seg[5]}
+  i=e}
+ if(jb.length){
+  const x=jb.map(lat).join("\n"),f=re=>{const r=uniq(x.match(re)||[]);return r.length?r.join(", "):null},put=(k,v)=>{if(v)t[k]=v};
+  t["Content Credentials (C2PA)"]="Present ("+jb.reduce((n,j)=>n+j.length,0)+" bytes)";
+  put("C2PA Manifest ID",f(/urn:c2pa:[0-9a-f-]+/));
+  put("C2PA Assertions",f(/c2pa\.[a-z0-9_.]*[a-z0-9]/gi));
+  put("Digital Source Type",f(/cv\.iptc\.org\/newscodes\/digitalsourcetype\/\w+/));
+  put("Generator / Software",f(/ChatGPT|gpt-image[\w-]*|OpenAI[A-Za-z ]{0,30}|DALL.E[\w -]{0,8}|Midjourney|Adobe Firefly|Firefly|Gemini|Google[A-Za-z ]{0,20}|Photoshop/g));
+  put("C2PA Timestamps",f(/\d{4}-\d{2}-\d{2}T[\d:.]+Z/g));
+  t["C2PA note"]="Readable fields only. The signature is not validated here."}
+ return t}
+function allTags(u){let f={};try{f=flatten(piexif.load(u))}catch(e){}try{Object.assign(f,segTags(u))}catch(e){}return f}
+function getInput(){const g=id=>$(id).value.trim();return{make:g("metaMake"),model:g("metaModel"),software:g("metaSoftware"),dateTime:g("metaDateTime"),focal:Number(g("metaFocal")),fNumber:Number(g("metaFNumber")),exposure:parseExposure(g("metaExposure")),iso:Number(g("metaISO")),lat:Number(g("metaLat")),lng:Number(g("metaLng")),alt:g("metaAlt")===""?null:Number(g("metaAlt")),useGps:$("useGps").checked,artist:g("metaArtist"),copyright:g("metaCopyright"),desc:g("metaDesc")}}
+function validate(p){
+ if(!/^\d{4}:\d{2}:\d{2} \d{2}:\d{2}:\d{2}$/.test(p.dateTime))throw Error("Date and time must use the format YYYY:MM:DD HH:MM:SS.");
+ for(const k of ["focal","fNumber","exposure","iso","lat","lng"])if(!Number.isFinite(p[k]))throw Error("Enter a valid number in every numeric field.");
+ if(p.focal<=0||p.fNumber<=0||p.exposure<=0||p.iso<=0)throw Error("Focal length, aperture, exposure and ISO must be greater than zero.");
+ if(p.lat<-90||p.lat>90||p.lng<-180||p.lng>180)throw Error("GPS coordinates are out of range.");
+ if(p.alt!==null&&!Number.isFinite(p.alt))throw Error("Altitude must be a number.");
+ for(const [k,l] of [["make","Make"],["model","Model"],["software","Software"],["artist","Artist"],["copyright","Copyright"],["desc","Description"]])if(!/^[\x20-\x7E]*$/.test(p[k]))throw Error(l+" can only use plain English letters, numbers and symbols (no accents or emoji).");
+ if(isNaN(new Date(p.dateTime.replace(/^(\d{4}):(\d{2}):(\d{2})/,"$1-$2-$3").replace(" ","T"))))throw Error("That date and time does not exist.")}
+
+function build(x,p,it){
+ const z=x["0th"],e=x["Exif"];
+ z[piexif.ImageIFD.Make]=p.make;z[piexif.ImageIFD.Model]=p.model;z[piexif.ImageIFD.Software]=p.software;z[piexif.ImageIFD.DateTime]=p.dateTime;
+ e[piexif.ExifIFD.DateTimeOriginal]=p.dateTime;e[piexif.ExifIFD.DateTimeDigitized]=p.dateTime;
+ e[piexif.ExifIFD.FNumber]=rational(p.fNumber);e[piexif.ExifIFD.ExposureTime]=expRational(p.exposure);
+ e[piexif.ExifIFD.ISOSpeedRatings]=Math.round(p.iso);e[piexif.ExifIFD.FocalLength]=rational(p.focal);
+ const sd=(o,t,v)=>{if(v)o[t]=v;else delete o[t]};
+ sd(z,piexif.ImageIFD.Artist,p.artist);sd(z,piexif.ImageIFD.Copyright,p.copyright);sd(z,piexif.ImageIFD.ImageDescription,p.desc);
+ if(it.w){e[piexif.ExifIFD.PixelXDimension]=it.w;e[piexif.ExifIFD.PixelYDimension]=it.h}
+ const g=x["GPS"];
+ if(p.useGps){
+  g[piexif.GPSIFD.GPSLatitude]=toDMS(p.lat);g[piexif.GPSIFD.GPSLatitudeRef]=p.lat>=0?"N":"S";
+  g[piexif.GPSIFD.GPSLongitude]=toDMS(p.lng);g[piexif.GPSIFD.GPSLongitudeRef]=p.lng>=0?"E":"W";
+  g[piexif.GPSIFD.GPSVersionID]=[2,3,0,0];
+  if(p.alt!==null){g[piexif.GPSIFD.GPSAltitude]=rational(Math.abs(p.alt));g[piexif.GPSIFD.GPSAltitudeRef]=p.alt<0?1:0}
+  else{delete g[piexif.GPSIFD.GPSAltitude];delete g[piexif.GPSIFD.GPSAltitudeRef]}
+ }else x["GPS"]={}}
+
+async function addFiles(list){
+ let bad=0,n=0;
+ for(const f of [...list]){
+  if(f.type!=="image/jpeg"&&!/\.jpe?g$/i.test(f.name)){bad++;continue}
+  const dataURL=await readFile(f);let ex={};try{ex=flatten(piexif.load(dataURL))}catch(e){}const flat=allTags(dataURL);
+  const url=URL.createObjectURL(f),d=await dims(url);
+  items.push({id:++uid,file:f,url,dataURL,flat,ex,cur:flat,w:d.w,h:d.h,out:null,blob:null,state:"",suffix:""});n++}
+ if(n)sel=items[items.length-n].id;
+ render();
+ if(n&&hasExif(items.find(i=>i.id===sel).ex))fillFromPhoto(true);
+ say(bad?`${bad} file(s) skipped. Only JPEG photos are supported.`:n?`${n} photo(s) added. Its metadata is shown below and copied into the form.`:"Add one or more JPEG photos to begin.",bad?"error":"")}
+
+function render(){
+ const box=$("files");
+ box.innerHTML=items.map(it=>`<div class="file" tabindex="0" data-id="${it.id}" ${it.id===sel?'aria-current="true"':""}><button class="x" data-rm="${it.id}" aria-label="Remove ${esc(it.file.name)}">&times;</button><img src="${it.url}" alt=""><b title="${esc(it.file.name)}">${esc(it.file.name)}</b><span>${(it.file.size/1048576).toFixed(2)} MB</span><br><span class="tag ${it.state?"on":""}">${it.state||(hasExif(it.ex)?"Has EXIF":"No EXIF")}</span></div>`).join("");
+ $("hint").style.display=items.length?"none":"grid";$("insp").style.display=items.length?"block":"none";
+ $("btnClear").disabled=!items.length;$("btnRun").disabled=!items.length;$("btnSave").disabled=!items.some(i=>i.blob);
+ inspect()}
+
+function inspect(){
+ const it=items.find(i=>i.id===sel),q=$("search").value.trim().toLowerCase();
+ if(!it){$("inspTitle").textContent="Inspect metadata";$("inspSub").textContent="Select a photo to see its tags.";$("exifTable").innerHTML='<p class="empty">No photo selected.</p>';return}
+ $("inspTitle").textContent=it.file.name;$("inspSub").textContent=it.state?`Showing the ${it.state.toLowerCase()} file.`:"Showing the original file.";
+ const rows=Object.entries(it.cur).filter(([k,v])=>k!=="UserComment"&&(!q||(k+" "+v).toLowerCase().includes(q))).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`);
+ $("exifTable").innerHTML=rows.length?`<div class="tablewrap"><table>${rows.join("")}</table></div>`:`<p class="empty">${q?"No tags match your search.":"No EXIF data found in this photo."}</p>`}
+
+async function run(){
+ if(!items.length)return;
+ let p;
+ if(mode==="edit"){try{p=getInput();validate(p)}catch(e){say(e.message,"error");return}}
+ $("btnRun").disabled=true;say("Processing…");
+ try{
+  for(const it of items){
+   if(mode==="edit"){
+    let x={"0th":{},"Exif":{},"GPS":{},"1st":{},"thumbnail":null};
+    try{const old=piexif.load(it.dataURL),o=old["0th"][piexif.ImageIFD.Orientation];if(o)x["0th"][piexif.ImageIFD.Orientation]=o}catch(e){}
+    build(x,p,it);it.out=piexif.insert(piexif.dump(x),it.dataURL);it.state="Edited";it.suffix="_metadata";
+   }else{it.out=piexif.remove(it.dataURL);it.state="Cleaned";it.suffix="_clean"}
+   it.blob=dataToBlob(it.out);
+   it.cur=allTags(it.out)}
+  say(mode==="edit"?"Metadata applied. Check the tags below, then save.":"EXIF removed. Check the remaining tags below, then save.","success");
+ }catch(err){say("Error: "+err.message,"error")}
+ $("btnRun").disabled=false;render()}
+
+function dl(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+const outName=it=>it.file.name.replace(/\.jpe?g$/i,"")+it.suffix+".jpg";
+async function saveAll(){
+ const done=items.filter(i=>i.blob);if(!done.length){say("Nothing to save yet. Apply or remove metadata first.","error");return}
+ if(done.length===1){dl(done[0].blob,outName(done[0]));say("Download started.","success");return}
+ if(window.JSZip){const z=new JSZip();done.forEach(it=>z.file(outName(it),it.blob));dl(await z.generateAsync({type:"blob"}),"photos.zip");say(`Saved ${done.length} photos as photos.zip.`,"success")}
+ else{for(const it of done){dl(it.blob,outName(it));await new Promise(r=>setTimeout(r,400))}say(`Started ${done.length} downloads.`,"success")}}
+
+function fillFromPhoto(auto){
+ const it=items.find(i=>i.id===sel);if(!it){say("Select a photo first.","error");return}
+ try{const x=piexif.load(it.dataURL),z=x["0th"],e=x["Exif"],g=x["GPS"];let n=0;
+  const put=(id,v)=>{if(v!==undefined&&v!==null&&!(typeof v==="number"&&!Number.isFinite(v))){$(id).value=v;n++}};
+  put("metaMake",z[piexif.ImageIFD.Make]);put("metaModel",z[piexif.ImageIFD.Model]);put("metaSoftware",z[piexif.ImageIFD.Software]);
+  put("metaArtist",z[piexif.ImageIFD.Artist]);put("metaCopyright",z[piexif.ImageIFD.Copyright]);put("metaDesc",z[piexif.ImageIFD.ImageDescription]);
+  put("metaDateTime",e[piexif.ExifIFD.DateTimeOriginal]||z[piexif.ImageIFD.DateTime]);
+  put("metaFocal",fromR(e[piexif.ExifIFD.FocalLength]));put("metaFNumber",fromR(e[piexif.ExifIFD.FNumber]));
+  const ex=fromR(e[piexif.ExifIFD.ExposureTime]);if(Number.isFinite(ex))put("metaExposure",fmtExp(ex));
+  put("metaISO",e[piexif.ExifIFD.ISOSpeedRatings]);
+  const la=fromDMS(g[piexif.GPSIFD.GPSLatitude],g[piexif.GPSIFD.GPSLatitudeRef]),lo=fromDMS(g[piexif.GPSIFD.GPSLongitude],g[piexif.GPSIFD.GPSLongitudeRef]);
+  put("metaLat",Number.isFinite(la)?+la.toFixed(6):NaN);put("metaLng",Number.isFinite(lo)?+lo.toFixed(6):NaN);
+  const al=fromR(g[piexif.GPSIFD.GPSAltitude]);if(Number.isFinite(al))put("metaAlt",+(g[piexif.GPSIFD.GPSAltitudeRef]===1?-al:al).toFixed(1));
+  document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed","false"));
+  say(n?`Filled ${n} field(s) from ${it.file.name}.`:"This photo has no metadata to copy.",n?"success":"")
+ }catch(err){say("This photo has no readable metadata.","error")}}
+
+function setMode(m){mode=m;
+ $("tabEdit").setAttribute("aria-selected",m==="edit");$("tabStrip").setAttribute("aria-selected",m==="strip");
+ $("paneEdit").classList.toggle("on",m==="edit");$("paneStrip").classList.toggle("on",m==="strip");
+ $("btnRun").textContent=m==="edit"?"Apply metadata":"Remove metadata"}
+
+$("btnSelect").addEventListener("click",()=>$("fileInput").click());
+$("hint").addEventListener("click",()=>$("fileInput").click());
+$("hint").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("fileInput").click()}});
+$("fileInput").addEventListener("change",e=>{addFiles(e.target.files);e.target.value=""});
+$("btnClear").addEventListener("click",()=>{items.forEach(i=>URL.revokeObjectURL(i.url));items=[];sel=null;render();say("List cleared.")});
+$("drop").addEventListener("dragover",e=>{e.preventDefault();$("drop").classList.add("over")});
+$("drop").addEventListener("dragleave",()=>$("drop").classList.remove("over"));
+$("drop").addEventListener("drop",e=>{e.preventDefault();$("drop").classList.remove("over");addFiles(e.dataTransfer.files)});
+$("files").addEventListener("click",e=>{
+ const rm=e.target.closest("[data-rm]");
+ if(rm){const id=+rm.dataset.rm,it=items.find(i=>i.id===id);URL.revokeObjectURL(it.url);items=items.filter(i=>i.id!==id);if(sel===id)sel=items[0]?.id??null;render();return}
+ const f=e.target.closest(".file");if(f){sel=+f.dataset.id;render()}});
+$("files").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("file")){e.preventDefault();sel=+e.target.dataset.id;render()}});
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>setMode(t.dataset.mode)));
+$("presetChips").addEventListener("click",e=>{
+ const b=e.target.closest(".chip");if(!b)return;const p=PRESETS[b.dataset.p];if(!p)return;
+ document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b));
+ for(const [k,id] of Object.entries(FIELDS))$(id).value=k==="exposure"?fmtExp(p[k]):p[k];
+ $("metaAlt").value="";say(`Loaded preset: ${b.textContent}.`)});
+$("nowBtn").addEventListener("click",()=>{const d=new Date(),z=n=>String(n).padStart(2,"0");$("metaDateTime").value=`${d.getFullYear()}:${z(d.getMonth()+1)}:${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`});
+$("btnFill").addEventListener("click",fillFromPhoto);
+$("btnRun").addEventListener("click",()=>{if(!window.piexif){say("The EXIF library did not load. Check your internet connection and reload.","error");return}run()});
+$("btnSave").addEventListener("click",saveAll);
+$("search").addEventListener("input",inspect);
+</script>
+</body>
+</html>
